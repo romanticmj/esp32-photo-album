@@ -1,0 +1,524 @@
+[
+  {
+    "shot_date": "",
+    "size": "600x400",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 12,
+      "y": 12,
+      "width": 395,
+      "height": 308
+    },
+    "crop_box": [
+      717,
+      0,
+      3073,
+      1838
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 418,
+      "y": 12,
+      "width": 175,
+      "height": 376
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/600x400/color/sunglasses.jpg",
+    "preview": "docs/assets/examples/600x400/color/sunglasses.png"
+  },
+  {
+    "shot_date": "",
+    "size": "600x400",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 12,
+      "y": 12,
+      "width": 395,
+      "height": 308
+    },
+    "crop_box": [
+      717,
+      0,
+      3073,
+      1838
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 418,
+      "y": 12,
+      "width": 175,
+      "height": 376
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/600x400/mono/sunglasses.jpg",
+    "preview": "docs/assets/examples/600x400/mono/sunglasses.png"
+  },
+  {
+    "shot_date": "",
+    "size": "800x480",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 16,
+      "y": 16,
+      "width": 526,
+      "height": 363
+    },
+    "crop_box": [
+      717,
+      102,
+      3073,
+      1729
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 557,
+      "y": 16,
+      "width": 233,
+      "height": 448
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/800x480/color/sunglasses.jpg",
+    "preview": "docs/assets/examples/800x480/color/sunglasses.png"
+  },
+  {
+    "shot_date": "",
+    "size": "800x480",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 16,
+      "y": 16,
+      "width": 526,
+      "height": 363
+    },
+    "crop_box": [
+      717,
+      102,
+      3073,
+      1729
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 557,
+      "y": 16,
+      "width": 233,
+      "height": 448
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/800x480/mono/sunglasses.jpg",
+    "preview": "docs/assets/examples/800x480/mono/sunglasses.png"
+  },
+  {
+    "shot_date": "",
+    "size": "1600x1200",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 32,
+      "y": 32,
+      "width": 1052,
+      "height": 950
+    },
+    "crop_box": [
+      717,
+      0,
+      3073,
+      2128
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 1114,
+      "y": 32,
+      "width": 466,
+      "height": 1136
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/1600x1200/color/sunglasses.jpg",
+    "preview": "docs/assets/examples/1600x1200/color/sunglasses.png"
+  },
+  {
+    "shot_date": "",
+    "size": "1600x1200",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 32,
+      "y": 32,
+      "width": 1052,
+      "height": 950
+    },
+    "crop_box": [
+      717,
+      0,
+      3073,
+      2128
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 1114,
+      "y": 32,
+      "width": 466,
+      "height": 1136
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/1600x1200/mono/sunglasses.jpg",
+    "preview": "docs/assets/examples/1600x1200/mono/sunglasses.png"
+  },
+  {
+    "shot_date": "",
+    "size": "600x400",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 12,
+      "y": 12,
+      "width": 395,
+      "height": 308
+    },
+    "crop_box": [
+      581,
+      68,
+      3739,
+      2531
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 418,
+      "y": 12,
+      "width": 175,
+      "height": 376
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/600x400/color/playtime.jpg",
+    "preview": "docs/assets/examples/600x400/color/playtime.png"
+  },
+  {
+    "shot_date": "",
+    "size": "600x400",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 12,
+      "y": 12,
+      "width": 395,
+      "height": 308
+    },
+    "crop_box": [
+      581,
+      68,
+      3739,
+      2531
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 418,
+      "y": 12,
+      "width": 175,
+      "height": 376
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/600x400/mono/playtime.jpg",
+    "preview": "docs/assets/examples/600x400/mono/playtime.png"
+  },
+  {
+    "shot_date": "",
+    "size": "800x480",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 16,
+      "y": 16,
+      "width": 526,
+      "height": 363
+    },
+    "crop_box": [
+      375,
+      68,
+      3945,
+      2531
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 557,
+      "y": 16,
+      "width": 233,
+      "height": 448
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/800x480/color/playtime.jpg",
+    "preview": "docs/assets/examples/800x480/color/playtime.png"
+  },
+  {
+    "shot_date": "",
+    "size": "800x480",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 16,
+      "y": 16,
+      "width": 526,
+      "height": 363
+    },
+    "crop_box": [
+      375,
+      68,
+      3945,
+      2531
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 557,
+      "y": 16,
+      "width": 233,
+      "height": 448
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/800x480/mono/playtime.jpg",
+    "preview": "docs/assets/examples/800x480/mono/playtime.png"
+  },
+  {
+    "shot_date": "",
+    "size": "1600x1200",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 32,
+      "y": 32,
+      "width": 1052,
+      "height": 950
+    },
+    "crop_box": [
+      796,
+      68,
+      3524,
+      2531
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 1114,
+      "y": 32,
+      "width": 466,
+      "height": 1136
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/1600x1200/color/playtime.jpg",
+    "preview": "docs/assets/examples/1600x1200/color/playtime.png"
+  },
+  {
+    "shot_date": "",
+    "size": "1600x1200",
+    "layout": "frame",
+    "composition": "landscape",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 32,
+      "y": 32,
+      "width": 1052,
+      "height": 950
+    },
+    "crop_box": [
+      796,
+      68,
+      3524,
+      2531
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 1114,
+      "y": 32,
+      "width": 466,
+      "height": 1136
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/1600x1200/mono/playtime.jpg",
+    "preview": "docs/assets/examples/1600x1200/mono/playtime.png"
+  },
+  {
+    "shot_date": "",
+    "size": "600x400",
+    "layout": "frame",
+    "composition": "portrait",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 110,
+      "y": 12,
+      "width": 297,
+      "height": 376
+    },
+    "crop_box": [
+      389,
+      707,
+      2108,
+      2883
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 418,
+      "y": 12,
+      "width": 175,
+      "height": 376
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/600x400/color/bear-suit.jpg",
+    "preview": "docs/assets/examples/600x400/color/bear-suit.png"
+  },
+  {
+    "shot_date": "",
+    "size": "600x400",
+    "layout": "frame",
+    "composition": "portrait",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 110,
+      "y": 12,
+      "width": 297,
+      "height": 376
+    },
+    "crop_box": [
+      389,
+      707,
+      2108,
+      2883
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 418,
+      "y": 12,
+      "width": 175,
+      "height": 376
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/600x400/mono/bear-suit.jpg",
+    "preview": "docs/assets/examples/600x400/mono/bear-suit.png"
+  },
+  {
+    "shot_date": "",
+    "size": "800x480",
+    "layout": "frame",
+    "composition": "portrait",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 148,
+      "y": 16,
+      "width": 394,
+      "height": 448
+    },
+    "crop_box": [
+      292,
+      707,
+      2205,
+      2883
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 557,
+      "y": 16,
+      "width": 233,
+      "height": 448
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/800x480/color/bear-suit.jpg",
+    "preview": "docs/assets/examples/800x480/color/bear-suit.png"
+  },
+  {
+    "shot_date": "",
+    "size": "800x480",
+    "layout": "frame",
+    "composition": "portrait",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 148,
+      "y": 16,
+      "width": 394,
+      "height": 448
+    },
+    "crop_box": [
+      292,
+      707,
+      2205,
+      2883
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 557,
+      "y": 16,
+      "width": 233,
+      "height": 448
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/800x480/mono/bear-suit.jpg",
+    "preview": "docs/assets/examples/800x480/mono/bear-suit.png"
+  },
+  {
+    "shot_date": "",
+    "size": "1600x1200",
+    "layout": "frame",
+    "composition": "portrait",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 296,
+      "y": 32,
+      "width": 788,
+      "height": 1136
+    },
+    "crop_box": [
+      494,
+      707,
+      2003,
+      2883
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 1114,
+      "y": 32,
+      "width": 466,
+      "height": 1136
+    },
+    "display_mode": "color",
+    "file": "docs/assets/examples/1600x1200/color/bear-suit.jpg",
+    "preview": "docs/assets/examples/1600x1200/color/bear-suit.png"
+  },
+  {
+    "shot_date": "",
+    "size": "1600x1200",
+    "layout": "frame",
+    "composition": "portrait",
+    "subject_retained": true,
+    "photo_region": {
+      "x": 296,
+      "y": 32,
+      "width": 788,
+      "height": 1136
+    },
+    "crop_box": [
+      494,
+      707,
+      2003,
+      2883
+    ],
+    "sidebar": "blank",
+    "sidebar_region": {
+      "x": 1114,
+      "y": 32,
+      "width": 466,
+      "height": 1136
+    },
+    "display_mode": "mono",
+    "file": "docs/assets/examples/1600x1200/mono/bear-suit.jpg",
+    "preview": "docs/assets/examples/1600x1200/mono/bear-suit.png"
+  }
+]

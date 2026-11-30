@@ -1,0 +1,11 @@
+**/.pio/
+**/__pycache__/
+**/.installer-venv/
+**/.build-venv/
+**/frame-config.json
+**/frame-config.json.*
+**/*private*
+**/sd-card/
+firmware/firmware/
+release/
+.DS_Store

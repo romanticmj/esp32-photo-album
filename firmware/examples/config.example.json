@@ -1,0 +1,23 @@
+{
+  "version": 2,
+  "wifi_ssid": "",
+  "wifi_password": "",
+  "setup_password": "",
+  "refresh_hours": 24,
+  "refresh_hour": 1,
+  "lunar": true,
+  "weather": true,
+  "sensor": false,
+  "webdav": false,
+  "webdav_url": "",
+  "webdav_username": "",
+  "webdav_password": "",
+  "reserve_mb": 32,
+  "city": "北京",
+  "latitude": 39.9,
+  "longitude": 116.4,
+  "timezone": "CST-8",
+  "weather_timezone": "Asia/Shanghai",
+  "reminder_remaining": 7,
+  "low_battery_percent": 20
+}

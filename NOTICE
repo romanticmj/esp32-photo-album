@@ -1,0 +1,10 @@
+Project code: MIT; third-party components retain their own licenses.
+Noto Sans SC font and derived bitmap assets: SIL Open Font License 1.1.
+See firmware/licenses/NotoSansSC-OFL.txt and skills/baby-photo-frame/fonts/OFL.txt.
+TinyXML2 10.0.0: zlib license, preserved in include/tinyxml2.h and src/tinyxml2.cpp.
+PlatformIO resolves Arduino ESP32, XPowersLib, JPEGDEC and ArduinoJson under their
+respective upstream licenses (Arduino core LGPL-2.1; XPowersLib MIT; JPEGDEC
+Apache-2.0; ArduinoJson MIT). See docs/THIRD_PARTY.md for source links.
+Board pinout and display command reference: Waveshare ESP32-S3 PhotoPainter
+example, reference revision 08e9883be03674ac78965ac3ee614bc80014cb23.
+Weather data: Open-Meteo. Users should observe its attribution and API usage terms.
