@@ -1,8 +1,9 @@
 #include "board.h"
 #include <ctime>
+#include "panel_layout.h"
 
 namespace {
-constexpr int EPD_DC=8, EPD_CS=9, EPD_SCK=10, EPD_MOSI=11, EPD_RST=12, EPD_BUSY=13;
+constexpr int EPD_DC=config::kEpdDc,EPD_CS=config::kEpdCs,EPD_SCK=config::kEpdSck,EPD_MOSI=config::kEpdMosi,EPD_RST=config::kEpdRst,EPD_BUSY=config::kEpdBusy;
 uint8_t bcd(int n) { return (n / 10) * 16 + n % 10; }
 int unbcd(uint8_t n) { return (n >> 4) * 10 + (n & 15); }
 bool rtcRead(uint8_t address, uint8_t* bytes, size_t n) {
@@ -18,10 +19,13 @@ bool rtcWrite(uint8_t address, const uint8_t* bytes, size_t n) {
 }
 bool Board::begin() {
   pinMode(config::kKeyPin, INPUT_PULLUP);
+  if(config::kPhotoPainter){
   pinMode(45,OUTPUT); digitalWrite(45,HIGH);
   pinMode(42,OUTPUT); digitalWrite(42,HIGH);
   pinMode(7,OUTPUT); digitalWrite(7,LOW); // Audio amplifier stays off.
+  }
   Wire.begin(config::kSda,config::kScl,100000);
+  if(config::kPhotoPainter){
   pmuOk=pmu.begin(Wire,AXP2101_SLAVE_ADDRESS,config::kSda,config::kScl);
   if (!pmuOk) return false;
   pmu.disableIRQ(XPOWERS_AXP2101_ALL_IRQ); pmu.clearIrqStatus();
@@ -32,6 +36,7 @@ bool Board::begin() {
   pmu.disableDC2();pmu.disableDC3();pmu.disableDC4();pmu.disableDC5();
   pmu.disableBLDO1();pmu.disableBLDO2();pmu.disableCPUSLDO();pmu.disableDLDO1();pmu.disableDLDO2();
   pmu.enableBattDetection();pmu.enableBattVoltageMeasure();
+  }else{pinMode(config::kEpdPower,OUTPUT);digitalWrite(config::kEpdPower,HIGH);pinMode(config::kEpdSlaveCs,OUTPUT);digitalWrite(config::kEpdSlaveCs,HIGH);}
   delay(100);
   for(int pin:{EPD_DC,EPD_CS,EPD_RST}) pinMode(pin,OUTPUT);
   digitalWrite(EPD_CS,HIGH); digitalWrite(EPD_RST,HIGH);
@@ -71,24 +76,13 @@ bool Board::ready(uint32_t timeoutMs) {
   while(!digitalRead(EPD_BUSY)) { if(millis()-start>timeoutMs) return false; delay(10); }
   return true;
 }
-bool Board::refresh(const uint8_t* pixels) {
-  digitalWrite(42,LOW);
-  digitalWrite(EPD_RST,HIGH); delay(50); digitalWrite(EPD_RST,LOW); delay(20); digitalWrite(EPD_RST,HIGH); delay(50);
-  if(!ready()) return false;
-  // Waveshare factory-demo E6 controller sequence, 800x480, native color nibbles.
-  reg(0xAA,{0x49,0x55,0x20,0x08,0x09,0x18}); reg(0x01,{0x3F}); reg(0x00,{0x5F,0x69});
-  reg(0x03,{0x00,0x54,0x00,0x44}); reg(0x05,{0x40,0x1F,0x1F,0x2C});
-  reg(0x06,{0x6F,0x1F,0x17,0x49}); reg(0x08,{0x6F,0x1F,0x1F,0x22});
-  reg(0x30,{0x03}); reg(0x50,{0x3F}); reg(0x60,{0x02,0x00});
-  reg(0x61,{0x03,0x20,0x01,0xE0}); reg(0x84,{0x01}); reg(0xE3,{0x2F});
-  command(0x04);delay(100);if(!ready())return false;
-  command(0x10); data(pixels,config::kWidth*config::kHeight/2);
-  command(0x04); delay(100); if(!ready()) return false;
-  reg(0x06,{0x6F,0x1F,0x17,0x49}); reg(0x12,{0x00}); delay(100);
-  if(!ready(90000)) return false;
-  reg(0x02,{0x00}); delay(100); if(!ready()) return false;
-  reg(0x07,{0xA5}); digitalWrite(42,HIGH); return true;
-}
+#if ALBUM_PANEL == 4
+#include "../variants/e6_4in/display.inc"
+#elif ALBUM_PANEL == 133
+#include "../variants/e6_13in3/display.inc"
+#else
+#include "../variants/photopainter/display.inc"
+#endif
 frame::BatteryInfo Board::batteryInfo() {
   frame::BatteryInfo result;if(!pmuOk)return result;
   result.present=pmu.isBatteryConnect();result.externalPower=pmu.isVbusIn();result.charging=pmu.isCharging();
@@ -98,7 +92,7 @@ frame::BatteryInfo Board::batteryInfo() {
 void Board::peripheralsOff() {
   spi.end();
   for(int pin:{EPD_DC,EPD_CS,EPD_RST,EPD_MOSI,EPD_SCK}) pinMode(pin,INPUT);
-  digitalWrite(42,HIGH); digitalWrite(45,HIGH);
+  if(config::kPhotoPainter){digitalWrite(42,HIGH);digitalWrite(45,HIGH);}else{digitalWrite(config::kEpdPower,LOW);digitalWrite(EPD_RST,LOW);pinMode(config::kEpdSlaveCs,INPUT);}
   if(pmuOk) { pmu.disableBattVoltageMeasure();pmu.disableBattDetection();pmu.disableALDO3(); pmu.disableALDO4(); pmu.disableALDO1(); pmu.disableALDO2(); }
   // Keep DC1 and RTC supply alive: GPIO4 and ESP32 RTC timer can wake deep sleep.
   Wire.end();

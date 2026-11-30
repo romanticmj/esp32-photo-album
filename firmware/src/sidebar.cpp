@@ -39,7 +39,8 @@ std::pair<const char*,const char*> tip(const Weather& w,bool current) {
 }
 }
 void drawSidebar(Canvas& canvas,frame::Date date,int weekday,const Weather& weather,bool anniversary,const ScreenStatus& status) {
-  canvas.rectangle(config::kSidebarX,config::kSidebarY,config::kSidebarWidth,config::kSidebarHeight,White);
+  canvas.beginUi(true);
+  canvas.rectangle(557,16,233,448,White);
   char text[64];snprintf(text,sizeof text,"%04d · %02d",date.year,date.month);canvas.centered(16,text,font20,Black);
   canvas.line(612,46,742,46,Black);snprintf(text,sizeof text,"%02d",date.day);canvas.centered(52,text,font84,Red);
   const char* weekdays[]={"星期日 · SUN","星期一 · MON","星期二 · TUE","星期三 · WED","星期四 · THU","星期五 · FRI","星期六 · SAT"};
@@ -82,4 +83,5 @@ void drawSidebar(Canvas& canvas,frame::Date date,int weekday,const Weather& weat
   }else {
     auto note=tip(weather,current);canvas.centered(418,note.first,font14,Black);canvas.centered(440,note.second,font14,Black);
   }
+  canvas.endUi();
 }

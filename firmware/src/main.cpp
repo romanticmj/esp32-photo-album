@@ -75,10 +75,10 @@ bool nextPhoto(Canvas& canvas,State& state,const Catalog& catalog,frame::Date da
 void setup() {
  Serial.setRxBufferSize(10000);Serial.begin(115200);delay(150);
  setenv("TZ",config::kTimezone,1);tzset();
- if(!board.begin()){Serial.println("AXP2101 not found");sleepUntilNext();}
+ if(!board.begin()){Serial.println("Board initialization failed");sleepUntilNext();}
  if(psramFound())heap_caps_malloc_extmem_enable(4096);
  bool upload=longPress();auto wake=esp_sleep_get_wakeup_cause();bool button=wake==ESP_SLEEP_WAKEUP_EXT0;
- SD_MMC.setPins(39,41,40);bool card=SD_MMC.begin("/sdcard",true,false,SDMMC_FREQ_DEFAULT);
+ SD_MMC.setPins(config::kSdClk,config::kSdCmd,config::kSdD0);bool card=SD_MMC.begin("/sdcard",true,false,SDMMC_FREQ_DEFAULT);
  if(!initSettings()){Serial.println("Configuration storage unavailable; preserving files");sleepUntilNext();}
  if(wake!=ESP_SLEEP_WAKEUP_TIMER && !button)provisionConfigFromSerial();
  setenv("TZ",settings.timezone.c_str(),1);tzset();
@@ -86,9 +86,9 @@ void setup() {
  Preferences timing;if(timing.begin("album-timing",true)){lastPhotoTime=timing.getLong64("photo",0);timing.end();}
  Catalog catalog;if(card){SD_MMC.mkdir("/PIC");loadCatalog(catalog);}
  State state;loadState(state,catalog);
- uint8_t* pixels=static_cast<uint8_t*>(heap_caps_malloc(800*480/2,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+ uint8_t* pixels=static_cast<uint8_t*>(heap_caps_malloc(config::kFramebufferBytes,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
  if(!pixels){Serial.println("PSRAM framebuffer unavailable");sleepUntilNext();}
- memset(pixels,0x11,800*480/2);Canvas canvas(pixels);
+ memset(pixels,0x11,config::kFramebufferBytes);Canvas canvas(pixels);
  tm local{};frame::Date date=currentDate(local);
  bool portal=upload || settings.wifiSsid.isEmpty();
  if(portal){while(!digitalRead(config::kKeyPin))delay(20);uploadWindow(board,canvas,state,catalog,date,local.tm_wday);}
@@ -121,8 +121,8 @@ void setup() {
    }
   }
  }else{
-  canvas.rectangle(0,0,800,480,White);canvas.text(40,120,"Add 800 x 480 JPG photos to TF /PIC",font20,Black);
-  canvas.text(40,180,"Hold KEY 3s for Wi-Fi upload",font20,Black);board.refresh(canvas.buffer());
+  canvas.beginUi();canvas.rectangle(0,0,800,480,White);canvas.text(40,120,std::string("Add ")+std::to_string(config::kWidth)+" x "+std::to_string(config::kHeight)+" JPG to TF /PIC",font20,Black);
+  canvas.text(40,180,"Hold KEY 3s for Wi-Fi upload",font20,Black);canvas.endUi();board.refresh(canvas.buffer());
  }
  saveState(state,catalog);free(pixels);sleepUntilNext();
 }

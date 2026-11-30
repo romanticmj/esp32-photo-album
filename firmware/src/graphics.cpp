@@ -2,6 +2,7 @@
 #include "config.h"
 #include <algorithm>
 #include <cstdlib>
+#include <cmath>
 
 namespace {
 uint32_t next(const std::string& text,size_t& pos) {
@@ -18,16 +19,27 @@ const Glyph* glyph(uint32_t cp,const BitmapFont& font) {
   return nullptr;
 }
 }
-void Canvas::pixel(int x,int y,uint8_t color) {
+void Canvas::physicalPixel(int x,int y,uint8_t color) {
   if(x<0 || y<0 || x>=config::kWidth || y>=config::kHeight) return;
   if(config::kRotate180) { x=config::kWidth-1-x; y=config::kHeight-1-y; }
   size_t pos=size_t(y)*config::kWidth/2+x/2;
   if(x&1) pixels[pos]=(pixels[pos]&0xf0)|color;
   else pixels[pos]=(pixels[pos]&0x0f)|(color<<4);
 }
+void Canvas::pixel(int x,int y,uint8_t color){
+ if(!uiMode){physicalPixel(x,y,color);return;}
+ if(x<0 || y<0 || x>=800 || y>=480)return;
+ int ox=uiMode==2?557:0,oy=uiMode==2?16:0,bw=uiMode==2?233:800,bh=uiMode==2?448:480;
+ int dx=uiMode==2?config::kSidebarX:0,dy=uiMode==2?config::kSidebarY:0;
+ int dw=uiMode==2?config::kSidebarWidth:config::kWidth,dh=uiMode==2?config::kSidebarHeight:config::kHeight;
+ if(uiMode==2 && (x<ox || y<oy || x>=ox+bw || y>=oy+bh))return;
+ int x0=dx+(x-ox)*dw/bw,y0=dy+(y-oy)*dh/bh;
+ int x1=dx+((x-ox+1)*dw+bw-1)/bw,y1=dy+((y-oy+1)*dh+bh-1)/bh;
+ for(int yy=y0;yy<std::min(y1,dy+dh);++yy)for(int xx=x0;xx<std::min(x1,dx+dw);++xx)physicalPixel(xx,yy,color);
+}
 void Canvas::rectangle(int x,int y,int w,int h,uint8_t color) {
-  for(int yy=std::max(0,y);yy<std::min(config::kHeight,y+h);++yy)
-    for(int xx=std::max(0,x);xx<std::min(config::kWidth,x+w);++xx) pixel(xx,yy,color);
+  for(int yy=std::max(0,y);yy<std::min(uiMode?480:config::kHeight,y+h);++yy)
+    for(int xx=std::max(0,x);xx<std::min(uiMode?800:config::kWidth,x+w);++xx) pixel(xx,yy,color);
 }
 void Canvas::line(int x0,int y0,int x1,int y1,uint8_t color) {
   int dx=abs(x1-x0),sx=x0<x1?1:-1,dy=-abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
@@ -44,6 +56,23 @@ int Canvas::textWidth(const std::string& text,const BitmapFont& font) const {
   return width;
 }
 void Canvas::text(int x,int y,const std::string& text,const BitmapFont& font,uint8_t color) {
+  if(uiMode){
+    int ox=uiMode==2?557:0,oy=uiMode==2?16:0,bw=uiMode==2?233:800,bh=uiMode==2?448:480;
+    int dx=uiMode==2?config::kSidebarX:0,dy=uiMode==2?config::kSidebarY:0;
+    int dw=uiMode==2?config::kSidebarWidth:config::kWidth,dh=uiMode==2?config::kSidebarHeight:config::kHeight;
+    double scale=std::min(double(dw)/bw,double(dh)/bh),cursor=dx+double(x-ox)*dw/bw;
+    int top=dy+(y-oy)*dh/bh;
+    for(size_t i=0;i<text.size();){
+      auto g=glyph(next(text,i),font);if(!g){cursor+=font.size*scale;continue;}
+      int stride=(g->width+7)/8,width=std::max(1,int(std::round(g->width*scale))),height=std::max(1,int(std::round(font.size*scale)));
+      for(int yy=0;yy<height;++yy)for(int xx=0;xx<width;++xx){
+        int sx=std::min(int(xx/scale),int(g->width)-1),sy=std::min(int(yy/scale),font.size-1);
+        if(font.bits[g->offset+sy*stride+sx/8]&(0x80>>(sx%8))){int px=int(std::round(cursor))+xx,py=top+yy;if(uiMode!=2 || (px>=dx && px<dx+dw && py>=dy && py<dy+dh))physicalPixel(px,py,color);}
+      }
+      cursor+=g->advance*scale;
+    }
+    return;
+  }
   for(size_t i=0;i<text.size();) {
     auto g=glyph(next(text,i),font);
     if(!g) { x+=font.size; continue; }
@@ -54,5 +83,5 @@ void Canvas::text(int x,int y,const std::string& text,const BitmapFont& font,uin
   }
 }
 void Canvas::centered(int y,const std::string& value,const BitmapFont& font,uint8_t color) {
-  text(config::kSidebarX+(config::kSidebarWidth-textWidth(value,font))/2,y,value,font,color);
+  text((uiMode?557:config::kSidebarX)+((uiMode?233:config::kSidebarWidth)-textWidth(value,font))/2,y,value,font,color);
 }

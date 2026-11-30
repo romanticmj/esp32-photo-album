@@ -8,3 +8,7 @@ Apache-2.0; ArduinoJson MIT). See docs/THIRD_PARTY.md for source links.
 Board pinout and display command reference: Waveshare ESP32-S3 PhotoPainter
 example, reference revision 08e9883be03674ac78965ac3ee614bc80014cb23.
 Weather data: Open-Meteo. Users should observe its attribution and API usage terms.
+
+Waveshare E6 4-inch / 13.3-inch drivers adapted from e-Paper reference
+d28b3c4cfc78eef1c6cd6e6e3013654e449d2864, MIT-style license retained in
+firmware/licenses/Waveshare-E6-MIT.txt.

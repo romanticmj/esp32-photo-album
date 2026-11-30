@@ -57,21 +57,24 @@ def provision(port, config_path):
     raise RuntimeError('Configuration import was not acknowledged. Restart the device and retry with --provision-only --config PATH.')
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--port');p.add_argument('--config',type=Path,help='External private JSON to import; never bundled in public firmware');p.add_argument('--skip-config',action='store_true');p.add_argument('--dry-run',action='store_true');p.add_argument('--provision-only',action='store_true');p.add_argument('--factory',action='store_true',help='First install: erase onboard flash before programming; TF card is untouched')
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--port');p.add_argument('--profile',choices=['photopainter','e6_4in','e6_13in3'],default='photopainter');p.add_argument('--config',type=Path,help='External private JSON to import; never bundled in public firmware');p.add_argument('--skip-config',action='store_true');p.add_argument('--dry-run',action='store_true');p.add_argument('--provision-only',action='store_true');p.add_argument('--factory',action='store_true',help='First install: erase onboard flash before programming; TF card is untouched')
     args=p.parse_args()
-    artifacts=[ROOT/'firmware'/name for name in ('bootloader.bin','partitions.bin','firmware.bin')]
+    binary_dir=ROOT/'variants'/args.profile/'bin'
+    artifacts=[binary_dir/name for name in ('bootloader.bin','partitions.bin','firmware.bin')]
     if args.config and not args.config.is_file():raise RuntimeError('Configuration file not found')
     if not args.provision_only and not all(f.exists() for f in artifacts):raise RuntimeError('Missing firmware binaries; use the complete installation ZIP.')
-    checksums=json.loads((ROOT/'firmware/checksums.json').read_text()) if not args.provision_only else {}
+    checksums=json.loads((binary_dir/'checksums.json').read_text()) if not args.provision_only else {}
     for file in ([] if args.provision_only else artifacts):
         if hashlib.sha256(file.read_bytes()).hexdigest()!=checksums[file.name]:raise RuntimeError('Firmware checksum mismatch: '+file.name)
     if args.dry_run:
-        print('ESP32-S3 flash layout: 0x0 bootloader.bin; 0x8000 partitions.bin; 0x20000 firmware.bin. Existing NVS is preserved.');return
+        print('Profile: '+args.profile+'; ESP32-S3 16MB: 0x0 bootloader; 0x8000 partitions; 0x20000 app; existing NVS preserved.');return
     python=tool_python()
     if Path(sys.prefix).resolve()!=python.parent.parent.resolve():
         subprocess.run([str(python),str(Path(__file__).resolve()),*sys.argv[1:]],check=True);return
     port=args.port or device_port(python)
     if not args.provision_only:
+        probe=subprocess.run([str(python),'-m','esptool','--chip','esp32s3','--port',port,'flash-id'],capture_output=True,text=True,check=True)
+        if 'Detected flash size: 16MB' not in probe.stdout:raise RuntimeError('This firmware requires an ESP32-S3 with 16MB flash; device check failed')
         print('Installing firmware on '+port)
         if args.factory:
             subprocess.run([str(python),'-m','esptool','--chip','esp32s3','--port',port,'erase-flash'],check=True)

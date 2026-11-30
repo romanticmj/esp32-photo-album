@@ -20,7 +20,7 @@ void uploadWindow(Board& board,Canvas& canvas,State& state,Catalog& catalog,fram
   WiFi.persistent(false);WiFi.mode(WIFI_AP_STA);
   char suffix[13];snprintf(suffix,sizeof suffix,"%06lx",(unsigned long)(ESP.getEfuseMac()&0xffffff));String apName=String("PhotoAlbum-")+suffix;
   if(!WiFi.softAP(apName.c_str(),settings.setupPassword.c_str(),1,false,1))return;
-  canvas.rectangle(0,0,800,480,White);
+  canvas.beginUi();canvas.rectangle(0,0,800,480,White);
   canvas.text(40,40,"PHOTO ALBUM / SETUP",font26,Black);
   canvas.text(40,110,"1. Connect your phone to Wi-Fi:",font20,Black);
   canvas.text(40,150,apName.c_str(),font26,Blue);
@@ -28,7 +28,7 @@ void uploadWindow(Board& board,Canvas& canvas,State& state,Catalog& catalog,fram
   canvas.text(40,270,"2. Open http://192.168.4.1",font26,Black);
   canvas.text(40,330,"3. Save settings and finish",font20,Black);
   canvas.text(40,400,"KEY: exit / Hold 3s: setup",font17,Black);
-  board.refresh(canvas.buffer());
+  canvas.endUi();board.refresh(canvas.buffer());
   SD_MMC.mkdir("/PIC");
   // Recover any interrupted replace; never remove the old file before a new upload validates.
   File directory=SD_MMC.open("/PIC");
@@ -45,7 +45,7 @@ void uploadWindow(Board& board,Canvas& canvas,State& state,Catalog& catalog,fram
   server.on("/",HTTP_GET,[&](){if(!localClient()){server.send(403);return;}lastActivity=millis();server.send_P(200,"text/html; charset=utf-8",Page);});
   server.on("/finish",HTTP_POST,[&](){if(!authorized()){server.send(403);return;}server.send(200,"text/plain; charset=utf-8","设置已保存，正在恢复相框。");done=true;});
   server.on("/settings",HTTP_GET,[&](){
-    if(!localClient()){server.send(403);return;}lastActivity=millis();DynamicJsonDocument doc(8192);writeSettings(doc.to<JsonObject>(),settings);doc["token"]=token;
+    if(!localClient()){server.send(403);return;}lastActivity=millis();DynamicJsonDocument doc(8192);writeSettings(doc.to<JsonObject>(),settings);doc["token"]=token;doc["width"]=config::kWidth;doc["height"]=config::kHeight;doc["max_jpeg_bytes"]=config::kMaxJpegBytes;doc["profile"]=config::kProfile;
     String body;serializeJson(doc,body);server.sendHeader("Cache-Control","no-store");server.send(200,"application/json; charset=utf-8",body);
   });
   server.on("/settings",HTTP_POST,[&](){
@@ -71,10 +71,10 @@ void uploadWindow(Board& board,Canvas& canvas,State& state,Catalog& catalog,fram
       if(!incoming)error="TF 卡无法写入";
     } else if(upload.status==UPLOAD_FILE_WRITE) {
       if(!error.isEmpty())return;bytes+=upload.currentSize;
-      if(bytes>3*1024*1024 || incoming.write(upload.buf,upload.currentSize)!=upload.currentSize){error="文件过大或 TF 卡写入失败";incoming.close();}
+      if(bytes>config::kMaxJpegBytes || incoming.write(upload.buf,upload.currentSize)!=upload.currentSize){error="文件过大或 TF 卡写入失败";incoming.close();}
     } else if(upload.status==UPLOAD_FILE_END) {
       if(incoming){incoming.flush();incoming.close();}
-      if(error.isEmpty() && !decodeJpeg("/PIC/.upload.tmp",canvas))error="图片需为完整的 800×480 JPG";
+      if(error.isEmpty() && !decodeJpeg("/PIC/.upload.tmp",canvas))error=String("JPEG size required: ")+config::kWidth+"x"+config::kHeight;
       if(error.isEmpty()) {
         String backup=destination+".bak";SD_MMC.remove(backup);
         bool existed=SD_MMC.exists(destination);

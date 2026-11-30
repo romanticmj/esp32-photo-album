@@ -26,18 +26,58 @@
 
 ## 支持的设备
 
-**当前固件支持 Waveshare 7.3 寸 ESP32-S3 PhotoPainter：800×480 E6 六色，16 MB Flash、8 MB OPI PSRAM。**
+固件提供三套独立目录、屏幕驱动和预编译二进制。共同要求 16 MB Flash、8 MB OPI PSRAM；请同时核对开发板和屏幕模块，不能只按尺寸刷机。
 
-| 目标 | Skill 出图 | 本仓库固件驱动 |
+| 屏幕与照片尺寸 | 所需硬件 | 专用固件目录 |
 | --- | --- | --- |
-| E6 4 寸，600×400 | 彩色、黑白 | 暂不支持 |
-| E6 7.3 寸，800×480 | 彩色、黑白 | PhotoPainter E6 彩色硬件支持 |
-| E6 13.3 寸，1600×1200 | 彩色、黑白 | 暂不支持 |
-| 用户自定义尺寸 | 320×240 至 4096×4096 范围内 | 需开发对应屏幕驱动 |
+| E6 4 寸，600×400 | ESP32-S3-DevKitC-1 N16R8 + Waveshare 4 寸 E6 SPI 模块 | [e6_4in](firmware/variants/e6_4in/README.md) |
+| E6 7.3 寸，800×480 | Waveshare ESP32-S3 PhotoPainter | [photopainter](firmware/variants/photopainter/README.md) |
+| E6 13.3 寸，1600×1200 | ESP32-S3-DevKitC-1 N16R8 + Waveshare 13.3 寸 E6 双片选 SPI 模块 | [e6_13in3](firmware/variants/e6_13in3/README.md) |
 
-黑白是照片处理模式；现有固件的物理屏幕驱动仍为 E6 六色。**其他分辨率的样例不能直接刷入或播放在 800×480 设备上。** 不同屏幕的控制器、供电和刷新命令可能不同，修改宽高常量不足以完成适配。
+每个目录的 `bin/` 提供该型号的 bootloader、分区表、固件与 SHA-256。4 寸/13.3 寸驱动负责原生竖向屏幕的 90° 旋转，13.3 寸分别写入双控制器区域；7.3 寸保留 PhotoPainter 电源管理和安装方向。
 
-PhotoPainter 使用实体 KEY/BOOT/PWR 按钮，没有触摸屏。首次开机的屏幕显示配网指引，Wi-Fi 名称和密码在手机网页中输入。
+**三套驱动已实现并通过编译、坐标映射与布局检查，尚待对应目标实机验收。** 外接版使用 USB 稳定供电，不具备 PhotoPainter 的 AXP2101 电池计；RTC、温湿度传感器为选配。接线和功能差异见各目录说明。
+
+黑白是照片处理选项，物理驱动仍为 E6 六色，不支持同尺寸黑白屏、七色 ACeP 或其他控制器。设备没有触摸键盘，首次配网用手机网页输入。
+
+## 一键安装与安装 Skill
+
+已下载仓库时，在根目录执行：
+
+```sh
+python3 install.py
+```
+
+向导按步骤引导：**选择屏幕与开发板 → 确认接线 → 检查 USB 和 16MB Flash → 校验并刷写对应固件 → 配网与 PIC 照片说明 → 安装两个 Skill**。刷机工具在独立环境中安装，不改动全局公司 Git 配置。
+
+还没有仓库时，macOS/Linux 可以运行这一行，下载引导程序后开始向导（需要 Python 3.10+）：
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/romanticmj/esp32-photo-album/main/install.py -o esp32-photo-album-install.py && python3 esp32-photo-album-install.py
+```
+
+Windows 使用浏览器下载仓库 ZIP，解压后运行 `py -3 install.py`。安装器会取得公共源码与三套固件，不要求 GitHub 登录。
+
+```sh
+# 指定型号，仍按步骤交互
+python3 install.py --profile e6_4in
+python3 install.py --profile photopainter
+python3 install.py --profile e6_13in3
+# 只检查计划，不接触 USB 或刷写
+python3 install.py --profile e6_13in3 --dry-run
+# 只安装 Skill 到默认 ~/.agents/skills
+python3 install.py --skills-only
+# 其他助手可指定 Skill 目录
+python3 install.py --skills-only --skills-dir /path/to/skills
+```
+
+两个 Skill 分别为 [baby-photo-frame](skills/baby-photo-frame/SKILL.md)（生成底图）和 [esp32-photo-album-install](skills/esp32-photo-album-install/SKILL.md)（引导安装与升级）。可对助手说：“用安装 Skill 帮我安装 E6 4 寸相框，我的开发板是 ESP32-S3 N16R8。”已有 Skill 默认保留，显式 `--replace-skills` 才会备份旧版本并替换。
+
+三种尺寸使用各自固件侧栏绘制的合成示意（固定演示日期/天气，非实机照片）：
+
+| 4 寸 600×400 | 7.3 寸 800×480 | 13.3 寸 1600×1200 |
+| --- | --- | --- |
+| ![4 寸侧栏](docs/assets/device-preview-e6_4in.png) | ![7.3 寸侧栏](docs/assets/device-preview-photopainter.png) | ![13.3 寸侧栏](docs/assets/device-preview-e6_13in3.png) |
 
 ## 多分辨率样例
 
@@ -86,7 +126,7 @@ PhotoPainter 使用实体 KEY/BOOT/PWR 按钮，没有触摸屏。首次开机�
 
 ### 1. 准备硬件
 
-- 支持型号的 ESP32-S3 PhotoPainter 与 E6 屏幕。
+- 上表对应开发板与 E6 屏幕；外接 4 寸/13.3 寸先阅读目录接线说明。
 - USB 数据线和电源；电池为可选项。
 - FAT32 格式 TF 卡，根目录建立 `PIC`。32 GB 通常足够存放大量处理后的照片；本版本目录上限 2000 张，容量与轮播周期还取决于文件大小和刷新频率。
 - 家中 2.4 GHz Wi-Fi；使用 WebDAV 时，ESP32 必须能访问 NAS。
@@ -114,9 +154,9 @@ Skill 附带 OFL 中文字体，支持 macOS、Windows 和 Linux。运行渲染�
 
 ```sh
 cd firmware
-python3 tools/flash.py
-# 连接多个串口时：
-python3 tools/flash.py --port /dev/your-port
+python3 tools/flash.py --profile photopainter
+# 外接屏将 profile 换成 e6_4in 或 e6_13in3；连接多个串口时：
+python3 tools/flash.py --profile photopainter --port /dev/your-port
 ```
 
 macOS 可双击 `install.command`；Windows 可运行 `install.bat`。工具会创建独立安装环境并下载 esptool，校验固件 SHA-256 后刷写。
@@ -131,7 +171,7 @@ macOS 可双击 `install.command`；Windows 可运行 `install.bat`。工具会�
 http://192.168.4.1
 ```
 
-填写家中 Wi-Fi 后点击“保存并测试 Wi-Fi”，成功后点击“完成并恢复相框”。将生成的 800×480 JPG 放到 TF 的 `PIC`，也可通过该网页上传或配置 NAS 自动加载。
+填写家中 Wi-Fi 后点击“保存并测试 Wi-Fi”，成功后点击“完成并恢复相框”。将生成的所选型号尺寸 JPG 放到 TF 的 `PIC`，也可通过该网页上传或配置 NAS 自动加载。
 
 ## 手机配置
 
@@ -147,7 +187,7 @@ http://192.168.4.1
 | 室内温湿度 | 默认关闭；开启后 SHTC3 每小时采样并完整刷新当前画面 |
 | 照片、电量提醒 | 本轮剩余张数阈值、低电量百分比阈值 |
 | WebDAV | 协议、地址、端口、目录路径、账号、密码、缓存保留空间 |
-| 照片上传 | 上传已处理的 800×480 JPG 到 `PIC` |
+| 照片上传 | 上传与当前固件尺寸一致的 JPG 到 `PIC` |
 
 配置保存到设备 LittleFS `/frame-config.json`，断电后保留。网页不回显已存密码，密码输入留空保留原值，另有明确的清除密码开关。
 
@@ -164,8 +204,8 @@ TF 卡根目录/
 └── photos.json                   # 可选，补充拍摄日期
 ```
 
-- 每张为真实 JPEG，800×480，文件不超过 3 MiB；仅把扩展名改为 `.jpg` 无效。
-- 底图右栏预留区为 `x=557, y=16, width=233, height=448`；照片、文案和拍摄日期预先生成，当天信息由设备叠加。
+- 每张为真实 JPEG，尺寸与所选型号一致；4 寸/7.3 寸不超过 3 MiB，13.3 寸不超过 2 MiB；仅把扩展名改为 `.jpg` 无效。
+- 7.3 寸底图右栏预留区为 `x=557, y=16, width=233, height=448`；其他型号见 `profile.json`；照片、文案和拍摄日期预先生成，当天信息由设备叠加。
 - 默认成品命名为 `<补零序号>_<输入文件夹名称>_<YYYY-MM-DD>.jpg`。统一补零，让按文件名排序与数字顺序一致。
 - 设备从文件名末尾提取拍摄日期，按月份与日期优先匹配“过去的今天”。没有匹配时继续按数字顺序播放。
 - 一轮内读过的照片不会再次显示，直到全部选择过才进入下一轮。显示失败不会消耗照片的已读状态。
@@ -176,6 +216,7 @@ TF 卡根目录/
 
 ```sh
 uv run firmware/tools/prepare_sd.py \
+  --profile photopainter \
   --input /path/to/processed-jpg \
   --output /path/to/new-card-folder
 ```
@@ -250,11 +291,11 @@ python3 tools/flash.py --provision-only --config ~/photo-album-private/frame-con
 
 ```sh
 cd firmware
-pio run -j 3
+pio run -e photopainter -e e6_4in -e e6_13in3 -j 3
 python3 tools/package.py --output ../release/esp32-photo-album.zip
 ```
 
-安装包包含源码、Skill、字体和许可证、三份通用刷机文件与安装工具。打包脚本使用明确的文件清单，拦截私人配置和包含非空密码的 JSON。源码检验与 Skill 渲染验证：
+安装包包含源码、Skill、字体和许可证、三种型号各自的刷机文件与安装工具。打包脚本使用明确的文件清单，拦截私人配置和包含非空密码的 JSON。源码检验与 Skill 渲染验证：
 
 ```sh
 cd firmware
@@ -266,6 +307,8 @@ python3 tests/check_glyphs.py
 uv run tests/check_calendar.py
 cd ..
 uv run skills/baby-photo-frame/tests/test_render.py
+python3 firmware/tests/run_panels.py
+python3 firmware/tests/installer_test.py
 ```
 
 固件已通过编译，主机测试覆盖播放策略、日期与历法、WebDAV 解析、状态迁移、提醒边界和多个尺寸的彩色/黑白出图。**首次配网、配置断电恢复、TF/NAS 更新、定时唤醒、传感器及电池功耗仍需目标实机验收。** 详细检查项见 [验证说明](docs/VALIDATION.md)。
@@ -274,6 +317,7 @@ uv run skills/baby-photo-frame/tests/test_render.py
 
 ```sh
 uv run docs/render_examples.py
+uv run docs/generate_panel_previews.py
 c++ -std=c++17 -Ifirmware/include docs/sidebar_preview.cpp \
   firmware/src/graphics.cpp firmware/src/sidebar.cpp -o /tmp/album-sidebar-preview
 /tmp/album-sidebar-preview /tmp/album-sidebar.ppm
@@ -287,11 +331,13 @@ esp32-photo-album/
 ├── README.md                    # GitHub 使用说明与样例
 ├── LICENSE                      # 项目代码 MIT
 ├── NOTICE                       # 第三方与素材许可说明
+├── install.py                   # 独立引导安装器
 ├── skills/baby-photo-frame/      # Skill、渲染脚本、中文字体、测试
 ├── firmware/
 │   ├── include/ src/            # 固件源码
 │   ├── web/                     # 手机配置页
 │   ├── examples/                # 无密码配置模板
+│   ├── variants/                # 三套驱动、说明、profile 与 bin
 │   ├── tools/                   # 刷机、打包、TF 准备工具
 │   └── tests/                   # 主机行为测试
 └── docs/
@@ -321,7 +367,7 @@ esp32-photo-album/
 <details>
 <summary>能直接用其他尺寸的屏幕或加触摸键盘吗？</summary>
 
-Skill 支持多种尺寸，固件只实现当前 PhotoPainter 800×480 E6 驱动。其他屏幕需要相应的控制器、供电与驱动适配；触摸键盘还需要实际触摸硬件。当前方案用手机输入完成首次配网。
+本项目实现上表三套明确硬件的 E6 驱动；其他屏幕仍需要控制器、供电与驱动适配。触摸键盘需要实际触摸硬件。当前方案用手机输入完成首次配网。
 
 </details>
 

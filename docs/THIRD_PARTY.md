@@ -11,3 +11,5 @@
 - Pillow、NumPy、lunar-python：Skill/生成工具运行时下载，请遵循各自上游许可证。正常固件编译不需重新生成历法和字体。
 
 项目 MIT 授权只覆盖项目自身代码。构建时下载的第三方库不自动改为 MIT。修改和分发底层库时请遵循原许可证要求。
+
+新增 4 寸/13.3 寸驱动根据 Waveshare e-Paper 仓库的独立 E6 示例改编：[4 寸](https://github.com/waveshareteam/e-Paper/tree/d28b3c4cfc78eef1c6cd6e6e3013654e449d2864/E-paper_Separate_Program/4inch_e-Paper_E) / [13.3 寸](https://github.com/waveshareteam/e-Paper/tree/d28b3c4cfc78eef1c6cd6e6e3013654e449d2864/E-paper_Separate_Program/13.3inch_e-Paper_E)。原许可证保留在 `firmware/licenses/Waveshare-E6-MIT.txt`。参考提交固定为 d28b3c4cfc78eef1c6cd6e6e3013654e449d2864。

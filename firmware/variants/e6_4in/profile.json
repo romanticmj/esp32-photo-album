@@ -1,0 +1,18 @@
+{
+  "id": "e6_4in",
+  "width": 600,
+  "height": 400,
+  "sidebar": {
+    "x": 418,
+    "y": 12,
+    "width": 175,
+    "height": 376
+  },
+  "board": "ESP32-S3-DevKitC-1 N16R8 + Waveshare E6 SPI module",
+  "native_width": 400,
+  "native_height": 600,
+  "max_jpeg_bytes": 3145728,
+  "flash_size": "16MB",
+  "psram": "8MB OPI",
+  "touch": false
+}

@@ -23,3 +23,9 @@ uv run skills/baby-photo-frame/tests/test_render.py
 带已知私有配置的凭据隔离检查只在本机运行，将文件置于仓库外：`python3 docs/tests/check_public.py --private-config /path/to/private/frame-config.json --archive release/esp32-photo-album.zip`。该检查不输出密码内容。
 
 本次验证通过：固件编译、主机播放策略与侧栏边界、159 个侧栏中文字符、362 组历法日期、多尺寸彩色/黑白渲染及 18 份样例主体保留。配置页浏览器验证覆盖字段提交、中文 WebDAV 路径编码、会话令牌流程与 390px 手机宽度无横向溢出。网页检查使用本机预览服务，未替代实机断电持久化测试。
+
+## 三型号固件验证
+
+`pio run -e photopainter -e e6_4in -e e6_13in3 -j 3` 构建三套固件。`python3 firmware/tests/run_panels.py` 验证三种侧栏边界、缓冲区哨兵、90°/180° 方向、13.3 寸片选分区、像素字节数与 8MB PSRAM 预算。`python3 firmware/tests/installer_test.py` 验证型号选择、无 USB dry-run、已有 Skill 保留与替换备份、校验失败和非16MB芯片在刷写前停止。
+
+4 寸/13.3 寸命令序列来自 Waveshare 官方独立示例，已在本项目移植并编译，尚无本项目对应外接屏的实机验收结果。GPIO接线与供电须按各型号目录说明。

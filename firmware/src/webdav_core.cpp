@@ -1,3 +1,4 @@
+#include "config.h"
 #include "webdav_core.h"
 #include "tinyxml2.h"
 #include <cstring>
@@ -26,7 +27,7 @@ bool parseDavListing(const char* xml,size_t len,const std::string& basePath,std:
     std::string name;if(!directPhoto(basePath,path,name))continue;
     RemotePhoto photo;photo.name=name;sequence(name,photo.sequence);
     auto size=find(response,"getcontentlength");if(size && size->GetText())photo.bytes=strtoull(size->GetText(),nullptr,10);
-    if(photo.bytes>3*1024*1024)continue;
+    if(photo.bytes>config::kMaxJpegBytes)continue;
     found.push_back(std::move(photo));
     if(found.size()>10000)return false;
   }

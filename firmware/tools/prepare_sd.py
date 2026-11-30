@@ -17,7 +17,7 @@ def capture_date(name):
         return None
     return dt.date.fromisoformat(match.group(1)).isoformat()
 
-def prepare(input_dir, output_dir, manifest=None):
+def prepare(input_dir, output_dir, manifest=None, size=(800,480), max_bytes=3*1024*1024):
     if output_dir.exists():
         raise ValueError(f'Output already exists: {output_dir}; choose a new output directory')
     dates={}
@@ -35,11 +35,11 @@ def prepare(input_dir, output_dir, manifest=None):
     rows=[]
     for photo in files:
         with Image.open(photo) as im:
-            if im.format!='JPEG' or im.size!=(800,480):
-                raise ValueError(f'{photo.name}: expected actual JPEG, 800x480')
+            if im.format!='JPEG' or im.size!=size:
+                raise ValueError(f'{photo.name}: expected actual JPEG, {size[0]}x{size[1]}')
             im.verify()
-        if photo.stat().st_size>3*1024*1024:
-            raise ValueError(f'{photo.name}: JPEG must be <=3 MiB')
+        if photo.stat().st_size>max_bytes:
+            raise ValueError(f'{photo.name}: JPEG must be <={max_bytes//1048576} MiB')
         date=capture_date(photo.name) or dates.get(photo.name)
         if not date:
             raise ValueError(f'{photo.name}: no capture date; use a filename with _YYYY-MM-DD.jpg or --manifest')
@@ -51,7 +51,7 @@ def prepare(input_dir, output_dir, manifest=None):
     return rows
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('--input',type=Path,required=True); p.add_argument('--output',type=Path,required=True); p.add_argument('--manifest',type=Path)
+    p=argparse.ArgumentParser(); p.add_argument('--input',type=Path,required=True); p.add_argument('--output',type=Path,required=True); p.add_argument('--manifest',type=Path);p.add_argument('--profile',choices=['photopainter','e6_4in','e6_13in3'],default='photopainter')
     args=p.parse_args()
-    rows=prepare(args.input,args.output,args.manifest)
+    profile=json.loads((Path(__file__).resolve().parents[1]/'variants'/args.profile/'profile.json').read_text());rows=prepare(args.input,args.output,args.manifest,(profile['width'],profile['height']),profile['max_jpeg_bytes'])
     print(f'Prepared {len(rows)} photos. Copy PIC/ and photos.json to the SD card root.')

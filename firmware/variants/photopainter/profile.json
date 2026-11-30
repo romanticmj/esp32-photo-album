@@ -1,0 +1,18 @@
+{
+  "id": "photopainter",
+  "width": 800,
+  "height": 480,
+  "sidebar": {
+    "x": 557,
+    "y": 16,
+    "width": 233,
+    "height": 448
+  },
+  "board": "Waveshare PhotoPainter",
+  "native_width": 800,
+  "native_height": 480,
+  "max_jpeg_bytes": 3145728,
+  "flash_size": "16MB",
+  "psram": "8MB OPI",
+  "touch": false
+}

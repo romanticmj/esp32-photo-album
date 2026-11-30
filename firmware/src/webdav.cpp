@@ -75,8 +75,8 @@ bool download(const DavConfig& config,const frame::RemotePhoto& photo) {
   String url=config.url+frame::percentEncode(photo.name).c_str();
   if(!beginHttp(http,plain,tls,config,url))return false;
   int status=http.GET();int expected=http.getSize();
-  if(status!=200 || expected>3*1024*1024){http.end();return false;}
-  constexpr size_t Limit=3*1024*1024;
+  if(status!=200 || expected>config::kMaxJpegBytes){http.end();return false;}
+  constexpr size_t Limit=config::kMaxJpegBytes;
   size_t capacity=expected>0?size_t(expected):Limit;
   auto buffer=static_cast<uint8_t*>(heap_caps_malloc(capacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
   if(!buffer){http.end();return false;}

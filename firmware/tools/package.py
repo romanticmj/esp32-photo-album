@@ -5,15 +5,16 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 FW=ROOT/'firmware'
 def package(output):
- binary=FW/'firmware';binary.mkdir(exist_ok=True)
- for name in ('bootloader.bin','partitions.bin','firmware.bin'):
-  shutil.copy2(FW/'.pio/build/photopainter'/name,binary/name)
- checksums={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in binary.glob('*.bin')}
- (binary/'checksums.json').write_text(json.dumps(checksums,indent=2)+'\n')
+ for profile in ('photopainter','e6_4in','e6_13in3'):
+  binary=FW/'variants'/profile/'bin';binary.mkdir(exist_ok=True)
+  for name in ('bootloader.bin','partitions.bin','firmware.bin'):
+   shutil.copy2(FW/'.pio/build'/profile/name,binary/name)
+  checksums={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in binary.glob('*.bin')}
+  (binary/'checksums.json').write_text(json.dumps(checksums,indent=2)+'\n')
  files=[]
- for folder in ('firmware/include','firmware/src','firmware/tools','firmware/tests','firmware/licenses','firmware/web','firmware/examples','firmware/firmware','skills','docs'):
+ for folder in ('firmware/include','firmware/src','firmware/tools','firmware/tests','firmware/licenses','firmware/web','firmware/examples','firmware/variants','skills','docs'):
   files.extend(p for p in (ROOT/folder).rglob('*') if p.is_file() and '__pycache__' not in p.parts)
- files.extend(p for p in ROOT.iterdir() if p.is_file() and p.name in ('README.md','LICENSE','NOTICE','.gitignore'))
+ files.extend(p for p in ROOT.iterdir() if p.is_file() and p.name in ('README.md','LICENSE','NOTICE','.gitignore','install.py'))
  files.extend(FW/name for name in ('README.md','platformio.ini','partitions.csv','install.command','install.bat'))
  for file in files:
   if 'private' in file.name.lower() or file.name.startswith('frame-config.json') or file.suffix=='.pyc':raise RuntimeError('Private file blocked from release')

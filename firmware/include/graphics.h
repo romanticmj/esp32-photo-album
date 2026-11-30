@@ -9,6 +9,8 @@ class Canvas {
  public:
   explicit Canvas(uint8_t* data):pixels(data) {}
   const uint8_t* buffer() const { return pixels; }
+  void beginUi(bool sidebar=false){uiMode=sidebar?2:1;}
+  void endUi(){uiMode=0;}
   void pixel(int x,int y,uint8_t color);
   void rectangle(int x,int y,int w,int h,uint8_t color);
   void line(int x0,int y0,int x1,int y1,uint8_t color);
@@ -18,4 +20,6 @@ class Canvas {
   void centered(int y,const std::string& text,const BitmapFont& font,uint8_t color);
  private:
   uint8_t* pixels;
+  int uiMode=0;
+  void physicalPixel(int x,int y,uint8_t color);
 };
