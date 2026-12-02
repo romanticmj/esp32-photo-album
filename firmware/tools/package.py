@@ -4,12 +4,25 @@ import argparse,hashlib,json,shutil,zipfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 FW=ROOT/'firmware'
+def merged_flash(binary):
+ boot=(binary/'bootloader.bin').read_bytes()
+ if len(boot)<4 or boot[0]!=0xE9 or boot[2]!=2:
+  raise RuntimeError('Merged image requires the original DIO bootloader header')
+ image=bytearray()
+ for offset,name in ((0x0,'bootloader.bin'),(0x8000,'partitions.bin'),(0x20000,'firmware.bin')):
+  if len(image)>offset:raise RuntimeError('Overlapping flash images: '+name)
+  image.extend(b'\xff'*(offset-len(image)))
+  image.extend((binary/name).read_bytes())
+ return bytes(image)
+
+
 def package(output):
  for profile in ('photopainter','e6_4in','e6_13in3'):
   binary=FW/'variants'/profile/'bin';binary.mkdir(exist_ok=True)
   for name in ('bootloader.bin','partitions.bin','firmware.bin'):
    shutil.copy2(FW/'.pio/build'/profile/name,binary/name)
-  checksums={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in binary.glob('*.bin')}
+  (binary/'flash-all.bin').write_bytes(merged_flash(binary))
+  checksums={p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(binary.glob('*.bin'))}
   (binary/'checksums.json').write_text(json.dumps(checksums,indent=2)+'\n')
  files=[]
  for folder in ('firmware/include','firmware/src','firmware/tools','firmware/tests','firmware/licenses','firmware/web','firmware/examples','firmware/variants','skills','docs'):

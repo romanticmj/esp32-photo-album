@@ -1,5 +1,6 @@
 {
-  "partitions.bin": "b4d4164e689922ec8293b7d0eeecee7ac35ca06334247f9fc8fabdf25d5ccd41",
-  "firmware.bin": "f331d125b5e378dc7cdc4b00d7a6b7b1c41236b3b29efe4c2c6276c70497b6cf",
-  "bootloader.bin": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363"
+  "bootloader.bin": "2a71d69b471e20c2bac7fb469f3c6a807b3ebee780e348e5889db0da849ca363",
+  "firmware.bin": "c129d2930c34defb78d901bbd94580a6f477ac6da77c6ec8c6c7acdb35f49c04",
+  "flash-all.bin": "2a757574377d8c3bb53c3d0a0be614aa5fca9c74cc5b94688da0ed9a3134be8f",
+  "partitions.bin": "b4d4164e689922ec8293b7d0eeecee7ac35ca06334247f9fc8fabdf25d5ccd41"
 }

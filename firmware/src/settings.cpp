@@ -65,7 +65,7 @@ bool initSettings() {
  // Never format a filesystem containing configuration automatically.
  Preferences marker;if(!marker.begin("album-fs",false))return false;
  bool initialized=marker.getBool("ready",false);
- if(!LittleFS.begin(false)){if(initialized || !LittleFS.begin(true)){marker.end();return false;}}
+ if(!LittleFS.begin(false,"/littlefs",10,"settings")){if(initialized || !LittleFS.begin(true,"/littlefs",10,"settings")){marker.end();return false;}}
  marker.putBool("ready",true);marker.end();
  if(loadSettings())return true;
  Settings next;if(SD_MMC.exists("/frame-config.json")){if(!readFile(SD_MMC,"/frame-config.json",next))return false;return saveSettings(next);}

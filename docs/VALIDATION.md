@@ -29,3 +29,16 @@ uv run skills/baby-photo-frame/tests/test_render.py
 `pio run -e photopainter -e e6_4in -e e6_13in3 -j 3` 构建三套固件。`python3 firmware/tests/run_panels.py` 验证三种侧栏边界、缓冲区哨兵、90°/180° 方向、13.3 寸片选分区、像素字节数与 8MB PSRAM 预算。`python3 firmware/tests/installer_test.py` 验证型号选择、无 USB dry-run、已有 Skill 保留与替换备份、校验失败和非16MB芯片在刷写前停止。
 
 4 寸/13.3 寸命令序列来自 Waveshare 官方独立示例，已在本项目移植并编译，尚无本项目对应外接屏的实机验收结果。GPIO接线与供电须按各型号目录说明。
+
+
+## 2026-12-03 PhotoPainter Rev2.1 实机修复验证
+
+- 原始 DIO 引导头恢复后正常启动；QIO 覆盖会在 ROM 加载阶段失败。
+- LittleFS 显式挂载 `settings` 分区，USB 私人配置导入获得设备确认并在后续启动生效。
+- 已验证一批 173 张 800×480 JPG 与 NAS 来源逐文件一致，TF 同步完成后首张显示成功。
+- 保留辅助电源并重试 PMU 初始化后，KEY1 能从深度休眠唤醒、显示另一人物的照片并再次休眠。
+- 人物交错选择通过调度回归测试，覆盖不均衡照片数量、周年优先、播完新一轮及失败显示重试；保留文件名和已播放记录。
+- 当前网络下 Open-Meteo TLS 1.2 握手超时，公开 HTTP/1.0 接口返回有效两日预报；设备确认取得新预报并正常休眠。
+- 每日定时唤醒、热点错误密码恢复、TF 网页上传及电池待机电流尚未完成实机验收。4 寸与 13.3 寸仅进行构建及主机验证。
+
+发布前重新构建三型号，生成保留原始 DIO 引导头的合并镜像，并执行发布 ZIP 校验与已知私人凭据隔离检查。

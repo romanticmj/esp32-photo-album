@@ -26,7 +26,13 @@ bool Board::begin() {
   }
   Wire.begin(config::kSda,config::kScl,100000);
   if(config::kPhotoPainter){
-  pmuOk=pmu.begin(Wire,AXP2101_SLAVE_ADDRESS,config::kSda,config::kScl);
+  for (int attempt=0; attempt<3; ++attempt) {
+    delay(50); // Allow the I2C supply to settle after deep-sleep wake.
+    pmuOk=pmu.begin(Wire,AXP2101_SLAVE_ADDRESS,config::kSda,config::kScl);
+    if (pmuOk) break;
+    Serial.printf("PMU detection retry %d; chip ID 0x%02x\n",attempt+1,pmu.getChipID());
+    Wire.end();delay(100);Wire.begin(config::kSda,config::kScl,100000);
+  }
   if (!pmuOk) return false;
   pmu.disableIRQ(XPOWERS_AXP2101_ALL_IRQ); pmu.clearIrqStatus();
   pmu.setDC1Voltage(3300); pmu.enableDC1();
@@ -93,7 +99,12 @@ void Board::peripheralsOff() {
   spi.end();
   for(int pin:{EPD_DC,EPD_CS,EPD_RST,EPD_MOSI,EPD_SCK}) pinMode(pin,INPUT);
   if(config::kPhotoPainter){digitalWrite(42,HIGH);digitalWrite(45,HIGH);}else{digitalWrite(config::kEpdPower,LOW);digitalWrite(EPD_RST,LOW);pinMode(config::kEpdSlaveCs,INPUT);}
-  if(pmuOk) { pmu.disableBattVoltageMeasure();pmu.disableBattDetection();pmu.disableALDO3(); pmu.disableALDO4(); pmu.disableALDO1(); pmu.disableALDO2(); }
+  if(pmuOk) {
+    pmu.disableBattVoltageMeasure();pmu.disableBattDetection();
+    // Keep the enabled startup supplies across sleep on PhotoPainter Rev2.1.
+    // Disabling both prevented PMU detection on KEY wake; the EPD is asleep.
+    pmu.disableALDO1();pmu.disableALDO2();
+  }
   // Keep DC1 and RTC supply alive: GPIO4 and ESP32 RTC timer can wake deep sleep.
   Wire.end();
 }

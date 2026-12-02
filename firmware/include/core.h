@@ -69,18 +69,31 @@ inline int remaining(const std::vector<uint8_t>& bits,size_t count) {
   if(bits.size()!=(count+7)/8)return -1;
   int n=0;for(size_t i=0;i<count;++i)if(!used(bits,i))++n;return n;
 }
+inline std::string photoPerson(const Photo& photo) {
+  size_t slash=photo.path.rfind('/');std::string name=photo.path.substr(slash==std::string::npos?0:slash+1);
+  size_t first=name.find('_'),last=name.rfind('_');Date captured;
+  if(first==std::string::npos || first==last || !filenameDate(name,captured))return {};
+  return name.substr(first+1,last-first-1);
+}
 // Pure selection: do not consume a photo until the hardware refresh succeeds.
-inline Choice choose(const std::vector<Photo>& photos, const std::vector<uint8_t>& bits, Date today) {
+inline Choice choose(const std::vector<Photo>& photos, const std::vector<uint8_t>& bits, Date today, int previousIndex=-1) {
   Choice c;
   if (photos.empty() || bits.size() != (photos.size() + 7) / 8) return c;
   bool all = true;
   for (size_t i = 0; i < photos.size(); ++i) if (!used(bits, i)) { all = false; break; }
   c.newRound = all;
+  std::string previous=previousIndex>=0 && size_t(previousIndex)<photos.size()?photoPerson(photos[previousIndex]):std::string{};
+  bool alternate=false;
+  if(!previous.empty())for(size_t i=0;i<photos.size();++i) {
+    std::string person=photoPerson(photos[i]);
+    if((all || !used(bits,i)) && !person.empty() && person!=previous){alternate=true;break;}
+  }
+  auto eligible=[&](size_t i){return (all || !used(bits,i)) && (!alternate || (!photoPerson(photos[i]).empty() && photoPerson(photos[i])!=previous));};
   for (size_t i = 0; i < photos.size(); ++i)
-    if ((all || !used(bits, i)) && anniversary(photos[i], today)) {
+    if (eligible(i) && anniversary(photos[i], today)) {
       c.index = int(i); c.anniversary = true; return c;
     }
-  for (size_t i = 0; i < photos.size(); ++i) if (all || !used(bits, i)) { c.index = int(i); return c; }
+  for (size_t i = 0; i < photos.size(); ++i) if (eligible(i)) { c.index = int(i); return c; }
   return c;
 }
 inline void commit(std::vector<uint8_t>& bits, Choice c) {

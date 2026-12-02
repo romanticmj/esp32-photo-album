@@ -52,10 +52,10 @@ int currentPhoto(const Catalog& catalog,const State& state) {
   return -1;
 }
 bool nextPhoto(Canvas& canvas,State& state,const Catalog& catalog,frame::Date date,int weekday) {
-  frame::Choice first=frame::choose(catalog.photos,state.used,date);if(first.index<0)return false;
+  frame::Choice first=frame::choose(catalog.photos,state.used,date,currentPhoto(catalog,state));if(first.index<0)return false;
   std::vector<uint8_t> candidates=state.used;if(first.newRound)std::fill(candidates.begin(),candidates.end(),0);
   for(size_t attempt=0;attempt<catalog.photos.size();++attempt) {
-    frame::Choice choice=frame::choose(catalog.photos,candidates,date);
+    frame::Choice choice=frame::choose(catalog.photos,candidates,date,currentPhoto(catalog,state));
     if(choice.index<0 || choice.newRound)return false; // Remaining unread files failed validation.
     const auto& photo=catalog.photos[choice.index];
     if(decodeJpeg(photo.path,canvas)) {
@@ -80,7 +80,8 @@ void setup() {
  bool upload=longPress();auto wake=esp_sleep_get_wakeup_cause();bool button=wake==ESP_SLEEP_WAKEUP_EXT0;
  SD_MMC.setPins(config::kSdClk,config::kSdCmd,config::kSdD0);bool card=SD_MMC.begin("/sdcard",true,false,SDMMC_FREQ_DEFAULT);
  if(!initSettings()){Serial.println("Configuration storage unavailable; preserving files");sleepUntilNext();}
- if(wake!=ESP_SLEEP_WAKEUP_TIMER && !button)provisionConfigFromSerial();
+ bool provisioned=false;
+ if(wake!=ESP_SLEEP_WAKEUP_TIMER && !button)provisioned=provisionConfigFromSerial();
  setenv("TZ",settings.timezone.c_str(),1);tzset();
  time_t rtc;if(board.clockRead(rtc)){timeval tv{rtc,0};settimeofday(&tv,nullptr);}
  Preferences timing;if(timing.begin("album-timing",true)){lastPhotoTime=timing.getLong64("photo",0);timing.end();}
@@ -94,7 +95,7 @@ void setup() {
  if(portal){while(!digitalRead(config::kKeyPin))delay(20);uploadWindow(board,canvas,state,catalog,date,local.tm_wday);}
  setenv("TZ",settings.timezone.c_str(),1);tzset();date=currentDate(local);
  bool daily=frame::dailyDue(date,local.tm_hour,state.lastDaily,settings.refreshHour);
- bool needNetwork=daily || state.attemptedDate==0 || !frame::valid(date) || portal;
+ bool needNetwork=daily || state.attemptedDate==0 || !frame::valid(date) || portal || provisioned;
  if(needNetwork) {
   bool connected=connectWifi();
   // On initial/power-on failure, show recoverable pairing instructions. Timer failures retain the photo.
@@ -114,7 +115,7 @@ void setup() {
  bool interval=settings.refreshHours<24 && (lastPhotoTime==0 || now<lastPhotoTime || now-lastPhotoTime>=settings.refreshHours*3600);
  if(!catalog.photos.empty()) {
   if(daily || button || interval || current<0)nextPhoto(canvas,state,catalog,date,local.tm_wday);
-  else if(portal || (settings.sensor && wake==ESP_SLEEP_WAKEUP_TIMER)) {
+  else if(portal || provisioned || (settings.sensor && wake==ESP_SLEEP_WAKEUP_TIMER)) {
    if(decodeJpeg(catalog.photos[current].path,canvas)){
     ScreenStatus status;status.totalPhotos=catalog.photos.size();status.remainingPhotos=frame::remaining(state.used,catalog.photos.size());status.battery=board.batteryInfo();
     drawSidebar(canvas,date,local.tm_wday,state.weather,frame::anniversary(catalog.photos[current],date),status);board.refresh(canvas.buffer());

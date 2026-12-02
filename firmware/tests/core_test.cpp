@@ -11,15 +11,15 @@
 
 int main(int argc,char** argv) {
   using namespace frame;
-  Date d;assert(filenameDate("001_六六_2025-01-01.jpg",d) && d.key()==20250101);
-  assert(filenameDate("9999_小五_2024-02-29.JPEG",d));
-  assert(!filenameDate("001_六六_2025-02-29.jpg",d));assert(!filenameDate("x2025-01-01.jpg",d));
-  assert(!filenameDate("001_六六_2025-01-01.jpg.tmp",d));
+  Date d;assert(filenameDate("001_甲_2025-01-01.jpg",d) && d.key()==20250101);
+  assert(filenameDate("9999_乙_2024-02-29.JPEG",d));
+  assert(!filenameDate("001_甲_2025-02-29.jpg",d));assert(!filenameDate("x2025-01-01.jpg",d));
+  assert(!filenameDate("001_甲_2025-01-01.jpg.tmp",d));
   assert(days({1970,1,1})==0);assert(days({2000,3,1})-days({2000,2,28})==2);
   assert(nextDate({2026,12,31}).key()==20270101);
   assert(nextDate({2024,2,28}).key()==20240229);
   assert(nextDate({2024,2,29}).key()==20240301);
-  uint32_t n;assert(sequence("00012_六六_2025-01-01.jpg",n) && n==12);assert(!sequence("42949672960_x.jpg",n));
+  uint32_t n;assert(sequence("00012_甲_2025-01-01.jpg",n) && n==12);assert(!sequence("42949672960_x.jpg",n));
   std::vector<Photo> order={{"/photos/10_x.jpg",{}},{"/photos/2_x.jpg",{}},{"/photos/1_x.jpg",{}}};
   std::sort(order.begin(),order.end(),photoLess);assert(order[0].path=="/photos/1_x.jpg" && order[1].path=="/photos/2_x.jpg");
   std::vector<Photo> photos={{"001",{2025,10,1}},{"002",{2024,1,1}},{"003",{2023,10,1}}};
@@ -35,6 +35,22 @@ int main(int argc,char** argv) {
   assert(used(bits,0) && !used(bits,1) && !used(bits,2));
   assert(remaining(bits,photos.size())==2);
   assert(remaining({},9)==-1);
+  // Alternating people overrides the global chronological order, without renaming files.
+  std::vector<Photo> family={{"/PIC/001_甲_2020-01-01.jpg",{2020,1,1}},
+    {"/PIC/002_甲_2020-01-02.jpg",{2020,1,2}},
+    {"/PIC/003_甲_2020-01-03.jpg",{2020,1,3}},
+    {"/PIC/004_乙_2021-12-01.jpg",{2021,12,1}},
+    {"/PIC/005_乙_2021-12-03.jpg",{2021,12,3}}};
+  assert(photoPerson(family[0])=="甲" && photoPerson(family[3])=="乙");
+  std::vector<uint8_t> familyUsed(1,0);int previous=-1;
+  const int expected[]={0,3,1,4,2};
+  for(int want:expected){auto choice=choose(family,familyUsed,{2026,12,2},previous);assert(choice.index==want);commit(familyUsed,choice);previous=choice.index;}
+  auto rollover=choose(family,familyUsed,{2026,12,2},previous);assert(rollover.newRound && rollover.index==3);
+  familyUsed={1};auto birthday=choose(family,familyUsed,{2026,12,3},0);assert(birthday.index==4 && birthday.anniversary);
+  familyUsed={0};auto otherPerson=choose(family,familyUsed,{2026,1,2},0);assert(otherPerson.index==3 && !otherPerson.anniversary);
+  // A failed display does not consume the selected person's photograph.
+  assert(choose(family,familyUsed,{2026,1,2},0).index==otherPerson.index);
+  assert(photoPerson({"plain.jpg",{}}).empty());
   BatteryInfo battery;battery.present=true;battery.percent=20;battery.millivolts=3650;
   assert(lowBattery(battery));battery.percent=21;assert(!lowBattery(battery));
   battery.percent=20;battery.externalPower=true;assert(!lowBattery(battery));
@@ -61,12 +77,12 @@ int main(int argc,char** argv) {
   assert(lunarText({2026,2,17})=="丙午年 正月初一");assert(lunarText({2025,7,25})=="乙巳年 闰六月初一");
   assert(solarTerm({2026,11,29})=="小雪");
   std::string base="/public/%E5%85%AC%E5%85%B1%E5%88%86%E7%BB%84/album/",name;
-  assert(directPhoto(base,base+"006_%E5%85%AD%E5%85%AD_2025-01-01.jpg",name));assert(name=="006_六六_2025-01-01.jpg");
+  assert(directPhoto(base,base+"006_%E7%94%B2_2025-01-01.jpg",name));assert(name=="006_甲_2025-01-01.jpg");
   assert(!directPhoto(base,base+"sub/006_x_2025-01-01.jpg",name));assert(!directPhoto(base,base+"..%2F006_x_2025-01-01.jpg",name));
-  assert(percentDecode(percentEncode("001_小五_2025-01-01.jpg"))=="001_小五_2025-01-01.jpg");
+  assert(percentDecode(percentEncode("001_乙_2025-01-01.jpg"))=="001_乙_2025-01-01.jpg");
   const char* xml=R"XML(<d:multistatus xmlns:d="DAV:">
     <d:response><d:href>/album/</d:href><d:propstat><d:prop><d:resourcetype><d:collection/></d:resourcetype></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
-    <d:response><d:href>/album/010_%E5%85%AD%E5%85%AD_2025-01-01.jpg</d:href><d:propstat><d:prop><d:getcontentlength>42</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
+    <d:response><d:href>/album/010_%E7%94%B2_2025-01-01.jpg</d:href><d:propstat><d:prop><d:getcontentlength>42</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
     <d:response><d:href>/album/002_x_2025-01-02.jpg</d:href><d:propstat><d:prop><d:getcontentlength>52</d:getcontentlength></d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat></d:response>
     <d:response><d:href>/outside/003_x_2025-01-03.jpg</d:href></d:response>
     <d:response><d:href>/album/004_x_2025-01-04.jpg</d:href><d:status>HTTP/1.1 404 Not Found</d:status></d:response>

@@ -114,16 +114,17 @@ bool loadDavConfig(DavConfig& config) {
 bool saveDavConfig(const DavConfig& config) {
  Settings next=settings;next.davUrl=config.url;next.davUsername=config.username;next.davPassword=config.password;next.reserveMiB=config.reserveMiB;next.webdav=!config.url.isEmpty();return saveSettings(next);
 }
-void provisionConfigFromSerial() {
+bool provisionConfigFromSerial() {
  Serial.println("FRAME_CONFIG_WAIT");uint32_t start=millis();
  while(millis()-start<15000) {
   if(Serial.available()) {
    String line=Serial.readStringUntil('\n');line.trim();if(!line.startsWith("FRAME_CONFIG ") || line.length()>8192)continue;
    DynamicJsonDocument doc(12288);Settings next=settings;
    bool ok=!deserializeJson(doc,line.substring(13)) && parseSettings(doc.as<JsonObjectConst>(),next) && saveSettings(next);
-   Serial.println(ok?"FRAME_CONFIG_OK":"FRAME_CONFIG_ERROR");return;
+   Serial.println(ok?"FRAME_CONFIG_OK":"FRAME_CONFIG_ERROR");return ok;
   }delay(10);
  }
+ return false;
 }
 bool syncNas(State& state,Catalog& catalog) {
   DavConfig config;if(!loadDavConfig(config))return false;

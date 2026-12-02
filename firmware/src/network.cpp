@@ -31,9 +31,9 @@ bool syncClock(Board& board) {
   return true;
 }
 bool fetchWeather(Weather& weather,int date) {
-  WiFiClientSecure client;client.setCACert(kWeatherRoots);client.setTimeout(12);
+  WiFiClient client;client.setTimeout(12); // Public forecast endpoint; TLS 1.2 stalls on this network.
   HTTPClient http;http.setConnectTimeout(8000);http.setTimeout(12000);http.useHTTP10(true);
-  String url="https://api.open-meteo.com/v1/forecast?latitude="+String(settings.latitude,5)+"&longitude="+String(settings.longitude,5)+"&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean&timezone="+String(frame::percentEncode(settings.weatherTimezone.c_str()).c_str())+"&forecast_days=2";
+  String url="http://api.open-meteo.com/v1/forecast?latitude="+String(settings.latitude,5)+"&longitude="+String(settings.longitude,5)+"&daily=weather_code,temperature_2m_max,temperature_2m_min,relative_humidity_2m_mean&timezone="+String(frame::percentEncode(settings.weatherTimezone.c_str()).c_str())+"&forecast_days=2";
   if(!http.begin(client,url))return false;
   int status=http.GET();if(status!=200){Serial.printf("Weather HTTP %d\n",status);http.end();return false;}
   DynamicJsonDocument doc(12288);
@@ -56,6 +56,6 @@ bool fetchWeather(Weather& weather,int date) {
     next.tomorrow.date=tomorrow.key();next.tomorrow.code=forecastCode.as<int>();
     next.tomorrow.low=int(round(forecastLow.as<float>()));next.tomorrow.high=int(round(forecastHigh.as<float>()));next.tomorrow.available=true;break;
   }
-  weather=next;return true;
+  weather=next;Serial.printf("Weather updated for %s (%.5f, %.5f): %d, %d~%d C; tomorrow %d~%d C\n",settings.city.c_str(),settings.latitude,settings.longitude,next.date,next.low,next.high,next.tomorrow.low,next.tomorrow.high);return true;
 }
 void disconnectWifi(){sntp_stop();WiFi.disconnect(true);WiFi.mode(WIFI_OFF);}

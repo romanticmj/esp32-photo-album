@@ -8,4 +8,4 @@ bool saveDavConfig(const DavConfig& config);
 bool syncNas(State& state,Catalog& catalog);
 bool validateJpeg(const std::string& path);
 bool validateJpegBuffer(uint8_t* data,size_t size);
-void provisionConfigFromSerial();
+bool provisionConfigFromSerial();
